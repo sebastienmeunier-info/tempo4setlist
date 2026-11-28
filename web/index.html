@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<title>Métronome</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #121212; --surface: #2a2a2e; --outline: #3c3c40;
+    --on: #f0f0f0; --primary: #d0bcff; --on-primary: #1e142d;
+    --accent: #f44336; --normal: #2196f3; --green: #4caf50;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--on);
+         font-family: system-ui, sans-serif; user-select: none; }
+  #topbar { display: flex; align-items: center; gap: 8px; padding: 10px; }
+  #tabs { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding: 4px; }
+  .tab { padding: 10px 16px; border-radius: 10px; background: var(--surface);
+         cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .tab.selected { background: var(--primary); color: var(--on-primary); }
+  .tab.dragging { opacity: 0.5; border: 1px dashed var(--primary); }
+  .tab .x { font-size: 12px; opacity: 0.7; }
+  #addtab { padding: 10px 14px; border-radius: 10px; background: var(--surface);
+            cursor: pointer; white-space: nowrap; }
+  #volume { width: 110px; height: 44px; background: var(--surface); border-radius: 22px;
+            position: relative; overflow: hidden; cursor: pointer; touch-action: none; flex-shrink: 0; }
+  #volfill { position: absolute; inset: 0; width: 80%; background: var(--primary); }
+  #voltext { position: absolute; inset: 0; display: flex; align-items: center;
+             justify-content: center; font-size: 12px; color: var(--on-primary); mix-blend-mode: difference; }
+  #settingsbtn { font-size: 22px; padding: 6px 10px; cursor: pointer; flex-shrink: 0; }
+  #hint { font-size: 11px; opacity: 0.5; padding: 0 16px; }
+  #main { max-width: 700px; margin: 0 auto; padding: 16px; text-align: center; }
+  #sigtitle { font-size: 22px; margin: 12px 0 20px; }
+  #beats { display: flex; gap: 12px; margin-bottom: 28px; }
+  .beat { flex: 1; height: 90px; border-radius: 14px; border: 2px solid; transition: background 40ms; }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 10px 0; }
+  .bigbtn { width: 64px; height: 64px; font-size: 28px; border: none; border-radius: 14px;
+            background: var(--surface); color: var(--on); cursor: pointer; }
+  #bpmval { font-size: 26px; min-width: 130px; }
+  .fine { display: flex; justify-content: center; gap: 8px; margin: 8px 0 20px; flex-wrap: wrap; }
+  .fine button, .chip { padding: 10px 16px; border-radius: 20px; background: var(--surface);
+                        color: var(--on); border: 1px solid var(--outline); cursor: pointer; font-size: 15px; }
+  .chip.selected { background: var(--primary); color: var(--on-primary); }
+  #startbtn { margin-top: 24px; width: 200px; height: 68px; font-size: 20px;
+              border: none; border-radius: 18px; background: var(--green); color: #12200f;
+              cursor: pointer; font-weight: bold; }
+  #startbtn.playing { background: var(--accent); color: #fff; }
+  dialog { background: var(--bg); color: var(--on); border: 1px solid var(--outline);
+           border-radius: 14px; max-width: 92vw; width: 420px; padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,0.6); }
+  .dlgrow { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .dlgrow .grow { flex: 1; }
+  input[type=text] { background: var(--surface); color: var(--on); border: 1px solid var(--outline);
+                     border-radius: 8px; padding: 8px; font-size: 15px; flex: 1; min-width: 0; }
+  .iconbtn { background: var(--surface); color: var(--on); border: none; border-radius: 8px;
+             padding: 8px 10px; cursor: pointer; font-size: 15px; }
+  .palette { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .swatch { width: 42px; height: 42px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
+  .swatch.selected { border-color: #fff; }
+  .radio-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; }
+  h3 { margin: 8px 0 4px; }
+</style>
+</head>
+<body>
+  <div id="topbar">
+    <div id="tabs"></div>
+    <div id="addtab">+</div>
+    <div id="volume"><div id="volfill"></div><div id="voltext">80%</div></div>
+    <div id="settingsbtn">⚙</div>
+  </div>
+  <div id="hint">Astuce : glisser-déposer un onglet pour le réordonner, double-clic pour renommer</div>
+  <div id="main">
+    <div id="sigtitle">4/4 — 120 BPM</div>
+    <div id="beats"></div>
+    <div class="controls">
+      <button class="bigbtn" data-bpm="-5">−</button>
+      <div id="bpmval">120 BPM</div>
+      <button class="bigbtn" data-bpm="5">+</button>
+    </div>
+    <div class="fine">
+      <button data-bpm="-10">−10</button><button data-bpm="-1">−1</button>
+      <button data-bpm="1">+1</button><button data-bpm="10">+10</button>
+    </div>
+    <div class="fine" id="sigs"></div>
+    <button id="startbtn">DÉMARRER</button>
+  </div>
+
+  <dialog id="tabdlg">
+    <h3>Gérer les onglets</h3>
+    <div id="tablist"></div>
+    <div class="dlgrow" style="justify-content:flex-end; margin-top:16px">
+      <button class="iconbtn" onclick="document.getElementById('tabdlg').close()">Fermer</button>
+    </div>
+  </dialog>
+
+  <dialog id="setdlg">
+    <h3>Paramètres</h3>
+    <div id="sounds"></div>
+    <h3>Couleur du 1er temps (accent)</h3>
+    <div class="palette" id="palaccent"></div>
+    <h3>Couleur des autres temps</h3>
+    <div class="palette" id="palnormal"></div>
+    <div class="dlgrow" style="justify-content:flex-end">
+      <button class="iconbtn" onclick="document.getElementById('setdlg').close()">Fermer</button>
+    </div>
+  </dialog>
+
+<script>
+"use strict";
+const SOUNDS = [
+  { id: "click", label: "Clic sec", freq: 2200, decay: 120, osc: "sine" },
+  { id: "wood", label: "Bloc de bois", freq: 900, decay: 60, osc: "sine" },
+  { id: "beep", label: "Bip électronique", freq: 880, decay: 25, osc: "sine" },
+  { id: "rim", label: "Rim de caisse claire", freq: 350, decay: 45, osc: "noise" }
+];
+const PALETTE = ["#2196f3", "#4caf50", "#ff9800", "#e91e63",
+                 "#9c27b0", "#f44336", "#00bcd4", "#ffeb3b"];
+const SIGS = [ [2,"2/4"], [3,"3/4"], [4,"4/4"], [5,"5/4"], [6,"6/8"], [7,"7/8"] ];
+
+const store = {
+  load() {
+    try { return JSON.parse(localStorage.getItem("metronome")) || null; }
+    catch (e) { return null; }
+  },
+  save(data) { localStorage.setItem("metronome", JSON.stringify(data)); }
+};
+
+const state = Object.assign({
+  tabs: [{ name: "Morceau 1", beats: 4, bpm: 120 }],
+  selected: 0, volume: 0.8, sound: "click",
+  accentColor: 5, normalColor: 0
+}, store.load() || {});
+
+function save() { store.save(state); }
+
+let audioCtx = null;
+let playing = false;
+let schedTimer = null;
+let nextBeatTime = 0;
+let beatIndex = 0;
+
+function ctx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playBeat(time, accent) {
+  const c = ctx();
+  const snd = SOUNDS.find(s => s.id === state.sound) || SOUNDS[0];
+  const freq = snd.freq * (accent ? 1.5 : 1);
+  const gain = c.createGain();
+  gain.connect(c.destination);
+  const vol = state.volume * (accent ? 0.9 : 0.55);
+  gain.gain.setValueAtTime(vol, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+  if (snd.osc === "noise") {
+    const len = c.sampleRate * 0.12;
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const filt = c.createBiquadFilter();
+    filt.type = "bandpass"; filt.frequency.value = freq; filt.Q.value = 1.5;
+    src.connect(filt); filt.connect(gain);
+    src.start(time); src.stop(time + 0.12);
+  } else {
+    const osc = c.createOscillator();
+    osc.type = snd.osc; osc.frequency.value = freq;
+    osc.connect(gain);
+    osc.start(time); osc.stop(time + 0.12);
+  }
+}
+
+function scheduler() {
+  const c = ctx();
+  while (nextBeatTime < c.currentTime + 0.12) {
+    const beat = beatIndex;
+    playBeat(nextBeatTime, beat === 0);
+    const t = nextBeatTime;
+    setTimeout(() => highlight(beat), Math.max(0, (t - c.currentTime) * 1000));
+    beatIndex = (beat + 1) % state.tabs[state.selected].beats;
+    nextBeatTime += 60 / state.tabs[state.selected].bpm;
+  }
+}
+
+function start() {
+  ctx();
+  playing = true;
+  nextBeatTime = ctx().currentTime + 0.05;
+  beatIndex = 0;
+  scheduler();
+  schedTimer = setInterval(scheduler, 25);
+  document.getElementById("startbtn").textContent = "STOP";
+  document.getElementById("startbtn").classList.add("playing");
+  if ("wakeLock" in navigator) {
+    navigator.wakeLock.request("screen").catch(() => {});
+  }
+}
+
+function stop() {
+  playing = false;
+  clearInterval(schedTimer);
+  highlight(-1);
+  document.getElementById("startbtn").textContent = "DÉMARRER";
+  document.getElementById("startbtn").classList.remove("playing");
+}
+
+let lastLit = null;
+function highlight(i) {
+  const beats = document.querySelectorAll(".beat");
+  if (lastLit !== null && beats[lastLit]) beats[lastLit].style.background = "";
+  if (i >= 0 && beats[i]) {
+    beats[i].style.background =
+      i === 0 ? PALETTE[state.accentColor] : PALETTE[state.normalColor];
+    lastLit = i;
+  } else {
+    lastLit = null;
+  }
+}
+
+function current() { return state.tabs[Math.min(state.selected, state.tabs.length - 1)]; }
+
+function render() {
+  const tab = current();
+  document.getElementById("sigtitle").textContent =
+    tab.beats + "/4 — " + tab.bpm + " BPM";
+  document.getElementById("bpmval").textContent = tab.bpm + " BPM";
+
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+  state.tabs.forEach((t, i) => {
+    const el = document.createElement("div");
+    el.className = "tab" + (i === state.selected ? " selected" : "");
+    el.draggable = true;
+    el.innerHTML = `<span>${escapeHtml(t.name)}</span><span class="x" title="Supprimer">✕</span>`;
+    el.onclick = (e) => {
+      if (e.target.classList.contains("x")) {
+        if (state.tabs.length > 1) {
+          state.tabs.splice(i, 1);
+          state.selected = 0;
+          save(); render();
+        }
+        return;
+      }
+      state.selected = i; save(); render();
+    };
+    el.ondblclick = () => { renameTab(i); };
+    el.ondragstart = (e) => {
+      e.dataTransfer.setData("text/plain", i);
+      e.dataTransfer.effectAllowed = "move";
+      el.classList.add("dragging");
+    };
+    el.ondragend = () => el.classList.remove("dragging");
+    el.ondragover = (e) => e.preventDefault();
+    el.ondrop = (e) => {
+      e.preventDefault();
+      const from = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      if (!isNaN(from) && from !== i) {
+        const [m] = state.tabs.splice(from, 1);
+        state.tabs.splice(i, 0, m);
+        state.selected = i;
+        save(); render();
+      }
+    };
+    tabsEl.appendChild(el);
+  });
+
+  const beatsEl = document.getElementById("beats");
+  beatsEl.innerHTML = "";
+  lastLit = null;
+  for (let i = 0; i < tab.beats; i++) {
+    const b = document.createElement("div");
+    const isAccent = i === 0;
+    const color = isAccent ? PALETTE[state.accentColor] : PALETTE[state.normalColor];
+    b.className = "beat";
+    b.style.borderColor = color;
+    b.style.borderWidth = isAccent ? "4px" : "2px";
+    b.style.background = color + (isAccent ? "38" : "26");
+    beatsEl.appendChild(b);
+  }
+
+  const sigsEl = document.getElementById("sigs");
+  sigsEl.innerHTML = "";
+  SIGS.forEach(([n, label]) => {
+    const c = document.createElement("button");
+    c.className = "chip" + (tab.beats === n ? " selected" : "");
+    c.textContent = label;
+    c.onclick = () => { current().beats = n; save(); render(); };
+    sigsEl.appendChild(c);
+  });
+
+  document.getElementById("volfill").style.width = (state.volume * 100) + "%";
+  document.getElementById("voltext").textContent = Math.round(state.volume * 100) + "%";
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renameTab(i) {
+  const name = prompt("Nom de l'onglet :", state.tabs[i].name);
+  if (name && name.trim()) { state.tabs[i].name = name.trim(); save(); render(); }
+}
+
+document.getElementById("addtab").onclick = () => {
+  state.tabs.push({ name: "Morceau " + (state.tabs.length + 1), beats: 4, bpm: 120 });
+  state.selected = state.tabs.length - 1;
+  save(); render();
+};
+
+document.querySelectorAll("[data-bpm]").forEach(btn => {
+  btn.onclick = () => {
+    current().bpm = Math.min(300, Math.max(20, current().bpm + parseInt(btn.dataset.bpm, 10)));
+    save(); render();
+  };
+});
+
+document.getElementById("startbtn").onclick = () => { playing ? stop() : start(); };
+
+const vol = document.getElementById("volume");
+function setVolumeFromEvent(e) {
+  const r = vol.getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+  state.volume = Math.min(1, Math.max(0, x / r.width));
+  save(); render();
+}
+vol.addEventListener("pointerdown", (e) => {
+  vol.setPointerCapture(e.pointerId);
+  setVolumeFromEvent(e);
+});
+vol.addEventListener("pointermove", (e) => {
+  if (e.buttons) setVolumeFromEvent(e);
+});
+
+document.getElementById("settingsbtn").onclick = () => {
+  const sndsEl = document.getElementById("sounds");
+  sndsEl.innerHTML = "";
+  SOUNDS.forEach(s => {
+    const row = document.createElement("div");
+    row.className = "radio-row";
+    row.innerHTML = `<input type="radio" name="snd" ${state.sound === s.id ? "checked" : ""}>
+                     <span>${s.label}</span>`;
+    row.onclick = () => { state.sound = s.id; save();
+      row.parentElement.querySelectorAll("input").forEach(r => r.checked = false);
+      row.querySelector("input").checked = true; };
+    sndsEl.appendChild(row);
+  });
+  ["palaccent", "palnormal"].forEach((id, k) => {
+    const key = k === 0 ? "accentColor" : "normalColor";
+    const pal = document.getElementById(id);
+    pal.innerHTML = "";
+    PALETTE.forEach((c, i) => {
+      const s = document.createElement("div");
+      s.className = "swatch" + (state[key] === i ? " selected" : "");
+      s.style.background = c;
+      s.onclick = () => { state[key] = i; save();
+        pal.querySelectorAll(".swatch").forEach(x => x.classList.remove("selected"));
+        s.classList.add("selected"); render(); };
+      pal.appendChild(s);
+    });
+  });
+  document.getElementById("setdlg").showModal();
+};
+
+render();
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -27,3 +27,19 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ## Apercu
 
 ![Apercu de l application](docs/mockup.png)
+
+## Version web (auto-hébergeable, hors ligne)
+
+Le dossier `web/` contient une version web autonome de l'application :
+- **Un seul fichier `index.html`**, sans dépendance externe (pas de CDN, pas de framework) : sons synthétisés en Web Audio, interface 100 % hors ligne
+- **Fonctionne hors connexion** une fois la page affichée : service worker (`sw.js`) qui met la page en cache, aucune ressource distante
+- Mêmes fonctionnalités : onglets (drag & drop, renommage par double-clic), mesures 2/4 → 7/8, tempo 20–300 BPM, volume tactile, sons et couleurs réglables, sauvegarde locale (localStorage)
+- PWA installable sur l'écran d'accueil (`manifest.webmanifest`), écran maintenu allumé via l'API Wake Lock
+
+### Hébergement
+N'importe quel serveur de fichiers statiques suffit :
+```bash
+cd web
+python3 -m http.server 8080
+```
+Puis ouvrir `http://localhost:8080`. Ouvrir `web/index.html` directement dans un navigateur fonctionne aussi (mode fichier), au service worker près.

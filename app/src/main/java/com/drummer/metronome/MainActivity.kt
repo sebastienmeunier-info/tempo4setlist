@@ -1,6 +1,7 @@
 package com.drummer.metronome
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
         val (pool, sounds) = SoundFactory.build(this)
         val engine = MetronomeEngine(pool, sounds)
         val prefs = getSharedPreferences("metronome", MODE_PRIVATE)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {

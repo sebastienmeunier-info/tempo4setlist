@@ -9,6 +9,7 @@ Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
 - **Volume** : contrôleur tactile en haut à droite (glisser pour régler)
 - **Paramètres** : choix du son (clic, bloc de bois, bip, rim) et des couleurs (accent / autres temps)
 - Persistance des morceaux et réglages (SharedPreferences)
+- Écran maintenu allumé pendant l'utilisation (FLAG_KEEP_SCREEN_ON)
 
 ## Build
 ```bash

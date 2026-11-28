@@ -1,10 +1,14 @@
 package com.drummer.metronome
 
+import android.content.Context
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -124,10 +129,44 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
     }
 
     val newTabName = stringResource(R.string.default_tab_name, tabs.size + 1)
+    val context = LocalContext.current
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(tabsToJson(tabs).toByteArray())
+            }
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val imported = runCatching {
+                context.contentResolver.openInputStream(uri)
+                    ?.bufferedReader()?.use { it.readText() }?.let { parseTabs(it) }
+            }.getOrNull()
+            if (!imported.isNullOrEmpty()) {
+                tabs = imported
+                selected = 0
+                persist()
+            }
+        }
+    }
 
     if (showTabEditor) {
         TabEditorDialog(
             tabs = tabs,
+            onExport = {
+                exportLauncher.launch("setlist.json")
+                showTabEditor = false
+            },
+            onImport = {
+                importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/*"))
+                showTabEditor = false
+            },
             onRename = { i, name ->
                 tabs = tabs.toMutableList().also { it[i] = it[i].copy(name = name) }; persist()
             },
@@ -444,6 +483,8 @@ fun TimeSignatureSelector(beats: Int, onChange: (Int) -> Unit) {
 @Composable
 fun TabEditorDialog(
     tabs: List<SongTab>,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     onRename: (Int, String) -> Unit,
     onMove: (Int, Int) -> Unit,
     onDelete: (Int) -> Unit,
@@ -491,6 +532,18 @@ fun TabEditorDialog(
                             ) { Text("🗑", fontSize = 16.sp) }
                         }
                     }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(onClick = onExport, Modifier.weight(1f)) {
+                    Text(stringResource(R.string.export_setlist), maxLines = 1)
+                }
+                OutlinedButton(onClick = onImport, Modifier.weight(1f)) {
+                    Text(stringResource(R.string.import_setlist), maxLines = 1)
                 }
             }
         },
@@ -573,8 +626,7 @@ private fun tabsToJson(tabs: List<SongTab>): String {
     return arr.toString()
 }
 
-private fun loadTabs(prefs: android.content.SharedPreferences): List<SongTab> {
-    val raw = prefs.getString("tabs", null) ?: return emptyList()
+private fun parseTabs(raw: String): List<SongTab> {
     return try {
         val arr = JSONArray(raw)
         (0 until arr.length()).map { i ->
@@ -584,4 +636,9 @@ private fun loadTabs(prefs: android.content.SharedPreferences): List<SongTab> {
     } catch (_: Exception) {
         emptyList()
     }
+}
+
+private fun loadTabs(prefs: android.content.SharedPreferences): List<SongTab> {
+    val raw = prefs.getString("tabs", null) ?: return emptyList()
+    return parseTabs(raw)
 }

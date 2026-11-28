@@ -18,4 +18,6 @@
     <string name="sound_woodblock">Bloque de madera</string>
     <string name="sound_beep">Pitido electrónico</string>
     <string name="sound_rim">Aro de caja</string>
+    <string name="export_setlist">Exportar setlist</string>
+    <string name="import_setlist">Importar setlist</string>
 </resources>

@@ -18,4 +18,6 @@
     <string name="sound_woodblock">Bloc de bois</string>
     <string name="sound_beep">Bip électronique</string>
     <string name="sound_rim">Rim de caisse claire</string>
+    <string name="export_setlist">Exporter la setlist</string>
+    <string name="import_setlist">Importer une setlist</string>
 </resources>

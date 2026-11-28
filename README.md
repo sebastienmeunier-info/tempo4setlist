@@ -46,3 +46,14 @@ cd web
 python3 -m http.server 8080
 ```
 Puis ouvrir `http://localhost:8080`. Ouvrir `web/index.html` directement dans un navigateur fonctionne aussi (mode fichier), au service worker près.
+
+## Licence
+
+Ce projet est sous licence **GPL-3.0** (voir `LICENSE`).
+
+## F-Droid
+
+Les métadonnées de build pour F-Droid sont dans `metadata/com.drummer.metronome.yml` et `fastlane/metadata/android/` (titres, descriptions et captures EN/FR/ES). Pour soumettre l'app :
+1. Fork/clone de [fdroid/fdroiddata](https://gitlab.com/fdroid/fdroiddata)
+2. Copier `metadata/com.drummer.metronome.yml` à la racine de `metadata/`
+3. Ouvrir une merge request sur GitLab F-Droid

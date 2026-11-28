@@ -1,0 +1,16 @@
+A metronome designed for drummers.
+
+Each tab is a song: set the time signature (2/4 to 7/8) and the tempo, and watch the beats light up in rhythm — the downbeat gets a distinct color and accent sound.
+
+Features:
+- Browser-like tabs: one per song, rename, reorder by drag & drop
+- Time signatures: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8
+- Tempo 20-300 BPM with coarse and fine controls and tap tempo
+- Touch volume control, always at hand
+- 4 sounds (click, woodblock, beep, snare rim), configurable colors
+- Landscape "stage" mode: only the beats and the start/stop button
+- Setlist import/export (JSON), shared with the web version
+- Screen kept awake while in use
+- English, French, Spanish
+
+Licensed under GPL-3.0.

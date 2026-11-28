@@ -182,6 +182,33 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
         }
 
         current.let { tab ->
+            val isLandscape =
+                LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val bpmControls = @Composable {
+                BpmSelector(bpm = tab.bpm, onChange = { newBpm ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(bpm = newBpm) }
+                    persist()
+                })
+                Spacer(Modifier.height(8.dp))
+                TimeSignatureSelector(beats = tab.beats, onChange = { newBeats ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(beats = newBeats) }
+                    persist()
+                })
+            }
+            val startButton = @Composable {
+                Button(
+                    onClick = { playing = !playing },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (playing) Palette.choices[4] else Palette.choices[1]
+                    ),
+                    modifier = if (isLandscape)
+                        Modifier.height(64.dp).width(200.dp)
+                    else
+                        Modifier.fillMaxWidth().height(88.dp)
+                ) {
+                    Text(if (playing) "STOP" else "DÉMARRER", fontSize = if (isLandscape) 20.sp else 28.sp)
+                }
+            }
             Column(
                 Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -199,24 +226,14 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                     normalColor = Palette.choices[normalColorIndex]
                 )
                 Spacer(Modifier.height(16.dp))
-                BpmSelector(bpm = tab.bpm, onChange = { newBpm ->
-                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(bpm = newBpm) }
-                    persist()
-                })
-                Spacer(Modifier.height(8.dp))
-                TimeSignatureSelector(beats = tab.beats, onChange = { newBeats ->
-                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(beats = newBeats) }
-                    persist()
-                })
-                Spacer(Modifier.height(16.dp))
-                Button(
-                    onClick = { playing = !playing },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (playing) Palette.choices[4] else Palette.choices[1]
-                    ),
-                    modifier = Modifier.height(64.dp).width(160.dp)
-                ) {
-                    Text(if (playing) "STOP" else "DÉMARRER", fontSize = 20.sp)
+                if (isLandscape) {
+                    startButton()
+                    Spacer(Modifier.height(12.dp))
+                    bpmControls()
+                } else {
+                    bpmControls()
+                    Spacer(Modifier.weight(1f))
+                    startButton()
                 }
             }
         }

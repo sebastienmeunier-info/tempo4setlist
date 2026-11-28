@@ -249,14 +249,11 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (playing) Palette.choices[4] else Palette.choices[1]
                     ),
-                    modifier = if (isLandscape)
-                        Modifier.height(72.dp).width(240.dp)
-                    else
-                        Modifier.fillMaxWidth().height(88.dp)
+                    modifier = Modifier.fillMaxWidth().height(if (isLandscape) 108.dp else 132.dp)
                 ) {
                     Text(
                         stringResource(if (playing) R.string.stop else R.string.start),
-                        fontSize = if (isLandscape) 22.sp else 28.sp
+                        fontSize = if (isLandscape) 30.sp else 34.sp
                     )
                 }
             }
@@ -283,7 +280,7 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                     startButton()
                 } else {
                     bpmControls()
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(16.dp))
                     startButton()
                 }
             }

@@ -234,16 +234,6 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 onEdit = { showTabEditor = true },
                 modifier = Modifier.weight(1f)
             )
-            VolumeControl(
-                volume = volume,
-                onChange = { volume = it; prefs.edit().putFloat("volume", it).apply() },
-                modifier = Modifier.padding(start = 8.dp)
-            )
-            if (!isLandscape) {
-                IconButton(onClick = { showSettings = true }) {
-                    Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
-                }
-            }
         }
         if (!isLandscape) {
             Text(
@@ -305,6 +295,26 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                     bpmControls()
                     Spacer(Modifier.height(16.dp))
                     startButton()
+                }
+            }
+        }
+
+        if (!isLandscape) {
+            Spacer(Modifier.weight(1f))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                VolumeControl(
+                    volume = volume,
+                    onChange = { volume = it; prefs.edit().putFloat("volume", it).apply() },
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = { showSettings = true },
+                    modifier = Modifier.padding(start = 12.dp)
+                ) {
+                    Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
                 }
             }
         }
@@ -384,12 +394,12 @@ fun TabBar(
 
 @Composable
 fun VolumeControl(volume: Float, onChange: (Float) -> Unit, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.width(90.dp).height(44.dp)) {
+    BoxWithConstraints(modifier.fillMaxWidth().height(48.dp)) {
         val w = maxWidth
         Box(
             Modifier
-                .width(w)
-                .height(44.dp)
+                .fillMaxWidth()
+                .height(48.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
 
         ) {

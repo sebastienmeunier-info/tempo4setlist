@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONArray
@@ -64,8 +65,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferences) {
+    val defaultTabName = stringResource(R.string.default_tab_name, 1)
     var tabs by remember {
-        mutableStateOf(loadTabs(prefs).ifEmpty { listOf(SongTab(0L, "Morceau 1", 4, 100)) })
+        mutableStateOf(
+            loadTabs(prefs).ifEmpty { listOf(SongTab(0L, defaultTabName, 4, 100)) }
+        )
     }
     var selected by remember { mutableIntStateOf(0) }
     var showSettings by remember { mutableStateOf(false) }
@@ -119,6 +123,8 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
         return
     }
 
+    val newTabName = stringResource(R.string.default_tab_name, tabs.size + 1)
+
     if (showTabEditor) {
         TabEditorDialog(
             tabs = tabs,
@@ -138,13 +144,16 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 }
             },
             onAdd = {
-                tabs = tabs + SongTab(System.currentTimeMillis(), "Morceau ${tabs.size + 1}", 4, 100)
+                tabs = tabs + SongTab(System.currentTimeMillis(), newTabName, 4, 100)
                 selected = tabs.size - 1
                 persist()
             },
             onDismiss = { showTabEditor = false }
         )
     }
+
+    val isLandscape =
+        LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
@@ -168,13 +177,15 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 onChange = { volume = it; prefs.edit().putFloat("volume", it).apply() },
                 modifier = Modifier.padding(start = 8.dp)
             )
-            IconButton(onClick = { showSettings = true }) {
-                Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
+            if (!isLandscape) {
+                IconButton(onClick = { showSettings = true }) {
+                    Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
+                }
             }
         }
-        if (LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
+        if (!isLandscape) {
             Text(
-                "Astuce : appui long sur un onglet puis glisser pour le déplacer",
+                stringResource(R.string.hint_drag_drop),
                 Modifier.padding(horizontal = 16.dp),
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
@@ -182,6 +193,34 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
         }
 
         current.let { tab ->
+            val bpmControls = @Composable {
+                BpmSelector(bpm = tab.bpm, onChange = { newBpm ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(bpm = newBpm) }
+                    persist()
+                })
+                Spacer(Modifier.height(8.dp))
+                TimeSignatureSelector(beats = tab.beats, onChange = { newBeats ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(beats = newBeats) }
+                    persist()
+                })
+            }
+            val startButton = @Composable {
+                Button(
+                    onClick = { playing = !playing },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (playing) Palette.choices[4] else Palette.choices[1]
+                    ),
+                    modifier = if (isLandscape)
+                        Modifier.height(72.dp).width(240.dp)
+                    else
+                        Modifier.fillMaxWidth().height(88.dp)
+                ) {
+                    Text(
+                        stringResource(if (playing) R.string.stop else R.string.start),
+                        fontSize = if (isLandscape) 22.sp else 28.sp
+                    )
+                }
+            }
             Column(
                 Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -196,27 +235,17 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                     beatCount = tab.beats,
                     activeBeat = activeBeat,
                     accentColor = Palette.choices[accentColorIndex],
-                    normalColor = Palette.choices[normalColorIndex]
+                    normalColor = Palette.choices[normalColorIndex],
+                    beatHeight = if (isLandscape) 130.dp else 84.dp
                 )
                 Spacer(Modifier.height(16.dp))
-                BpmSelector(bpm = tab.bpm, onChange = { newBpm ->
-                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(bpm = newBpm) }
-                    persist()
-                })
-                Spacer(Modifier.height(8.dp))
-                TimeSignatureSelector(beats = tab.beats, onChange = { newBeats ->
-                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(beats = newBeats) }
-                    persist()
-                })
-                Spacer(Modifier.height(16.dp))
-                Button(
-                    onClick = { playing = !playing },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (playing) Palette.choices[4] else Palette.choices[1]
-                    ),
-                    modifier = Modifier.height(64.dp).width(160.dp)
-                ) {
-                    Text(if (playing) "STOP" else "DÉMARRER", fontSize = 20.sp)
+                if (isLandscape) {
+                    Spacer(Modifier.weight(1f))
+                    startButton()
+                } else {
+                    bpmControls()
+                    Spacer(Modifier.weight(1f))
+                    startButton()
                 }
             }
         }
@@ -340,7 +369,8 @@ fun BeatRow(
     beatCount: Int,
     activeBeat: Int,
     accentColor: Color,
-    normalColor: Color
+    normalColor: Color,
+    beatHeight: androidx.compose.ui.unit.Dp = 84.dp
 ) {
     Row(
         Modifier.fillMaxWidth(),
@@ -352,7 +382,7 @@ fun BeatRow(
             Box(
                 Modifier
                     .weight(1f)
-                    .height(84.dp)
+                    .height(beatHeight)
                     .background(
                         if (isActive) accentColor
                         else if (isAccent) accentColor.copy(alpha = 0.35f)
@@ -395,7 +425,7 @@ fun BpmSelector(bpm: Int, onChange: (Int) -> Unit) {
             }
         },
         modifier = Modifier.padding(top = 4.dp)
-    ) { Text("TAP TEMPO") }
+    ) { Text(stringResource(R.string.tap_tempo)) }
 }
 
 @Composable
@@ -425,7 +455,7 @@ fun TabEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Gérer les onglets") },
+        title = { Text(stringResource(R.string.manage_tabs)) },
         text = {
             LazyColumn {
                 itemsIndexed(tabs, key = { _, t -> t.id }) { i, tab ->
@@ -443,7 +473,7 @@ fun TabEditorDialog(
                             TextButton(onClick = {
                                 if (nameDraft.isNotBlank()) onRename(i, nameDraft.trim())
                                 renaming = null
-                            }) { Text("OK") }
+                            }) { Text(stringResource(R.string.ok)) }
                         } else {
                             Text(tab.name, Modifier.weight(1f), maxLines = 1)
                             IconButton(onClick = { renaming = i; nameDraft = tab.name }, Modifier.size(40.dp)) { Text("✎", fontSize = 16.sp) }
@@ -466,8 +496,8 @@ fun TabEditorDialog(
         },
         confirmButton = {
             Row {
-                TextButton(onClick = onAdd) { Text("+ Nouveau") }
-                TextButton(onClick = onDismiss) { Text("Fermer") }
+                TextButton(onClick = onAdd) { Text(stringResource(R.string.new_tab)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
             }
         }
     )
@@ -486,24 +516,24 @@ fun SettingsScreen(
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Text("←", fontSize = 24.sp) }
-            Text("Paramètres", fontSize = 24.sp)
+            Text(stringResource(R.string.settings), fontSize = 24.sp)
         }
         Spacer(Modifier.height(16.dp))
-        Text("Son du métronome", fontSize = 18.sp)
+        Text(stringResource(R.string.sound_setting), fontSize = 18.sp)
         SoundFactory.SoundType.values().forEach { type ->
             Row(
                 Modifier.fillMaxWidth().clickable { onSound(type) }.padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(selected = sound == type, onClick = { onSound(type) })
-                Text(type.label, Modifier.padding(start = 8.dp))
+                Text(soundLabel(type), Modifier.padding(start = 8.dp))
             }
         }
         Spacer(Modifier.height(16.dp))
-        Text("Couleur du 1er temps (accent)", fontSize = 18.sp)
+        Text(stringResource(R.string.accent_color_setting), fontSize = 18.sp)
         ColorRow(selected = accentIndex, onSelect = onAccent)
         Spacer(Modifier.height(16.dp))
-        Text("Couleur des autres temps", fontSize = 18.sp)
+        Text(stringResource(R.string.normal_color_setting), fontSize = 18.sp)
         ColorRow(selected = normalIndex, onSelect = onNormal)
     }
 }
@@ -525,6 +555,14 @@ fun ColorRow(selected: Int, onSelect: (Int) -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun soundLabel(type: SoundFactory.SoundType): String = when (type) {
+    SoundFactory.SoundType.CLICK -> stringResource(R.string.sound_click)
+    SoundFactory.SoundType.WOODBLOCK -> stringResource(R.string.sound_woodblock)
+    SoundFactory.SoundType.BEEP -> stringResource(R.string.sound_beep)
+    SoundFactory.SoundType.RIM -> stringResource(R.string.sound_rim)
 }
 
 private fun tabsToJson(tabs: List<SongTab>): String {

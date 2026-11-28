@@ -5,7 +5,7 @@ Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
 ## Fonctionnalités
 - **Onglets** façon navigateur : un onglet = un morceau (renommer, ajouter, supprimer via ✎ ; réordonner par drag & drop : appui long puis glisser)
 - **Mesure** : 2/4, 3/4, 4/4, 5/4, 6/8, 7/8 — autant de rectangles que de temps, qui s'allument en rythme (le 1er temps a une couleur d'accent distincte)
-- **Tempo** : 20–300 BPM, réglages grossiers (−/+) et fins (−10/−1/+1/+10)
+- **Tempo** : 20–300 BPM, réglages grossiers (−/+) et fins (−10/−1/+1/+10), tap-tempo
 - **Volume** : contrôleur tactile en haut à droite (glisser pour régler)
 - **Paramètres** : choix du son (clic, bloc de bois, bip, rim) et des couleurs (accent / autres temps)
 - Persistance des morceaux et réglages (SharedPreferences)
@@ -33,7 +33,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 Le dossier `web/` contient une version web autonome de l'application :
 - **Un seul fichier `index.html`**, sans dépendance externe (pas de CDN, pas de framework) : sons synthétisés en Web Audio, interface 100 % hors ligne
 - **Fonctionne hors connexion** une fois la page affichée : service worker (`sw.js`) qui met la page en cache, aucune ressource distante
-- Mêmes fonctionnalités : onglets (drag & drop, renommage par double-clic), mesures 2/4 → 7/8, tempo 20–300 BPM, volume tactile, sons et couleurs réglables, sauvegarde locale (localStorage)
+- Mêmes fonctionnalités : onglets (drag & drop, renommage par double-clic), mesures 2/4 → 7/8, tempo 20–300 BPM, tap-tempo, volume tactile, sons et couleurs réglables, sauvegarde locale (localStorage)
 - PWA installable sur l'écran d'accueil (`manifest.webmanifest`), écran maintenu allumé via l'API Wake Lock
 
 ### Hébergement

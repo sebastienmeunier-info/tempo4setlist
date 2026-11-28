@@ -83,6 +83,9 @@
       <button data-bpm="-10">−10</button><button data-bpm="-1">−1</button>
       <button data-bpm="1">+1</button><button data-bpm="10">+10</button>
     </div>
+    <div class="fine">
+      <button id="tapbtn">TAP TEMPO</button>
+    </div>
     <div class="fine" id="sigs"></div>
     <button id="startbtn">DÉMARRER</button>
   </div>
@@ -321,6 +324,20 @@ document.querySelectorAll("[data-bpm]").forEach(btn => {
 });
 
 document.getElementById("startbtn").onclick = () => { playing ? stop() : start(); };
+
+let tapTimes = [];
+document.getElementById("tapbtn").onclick = () => {
+  const now = performance.now();
+  tapTimes = tapTimes.filter((t) => now - t < 2000);
+  tapTimes.push(now);
+  if (tapTimes.length >= 2) {
+    let sum = 0;
+    for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+    const avg = sum / (tapTimes.length - 1);
+    current().bpm = Math.min(300, Math.max(20, Math.round(60000 / avg)));
+    save(); render();
+  }
+};
 
 const vol = document.getElementById("volume");
 function setVolumeFromEvent(e) {

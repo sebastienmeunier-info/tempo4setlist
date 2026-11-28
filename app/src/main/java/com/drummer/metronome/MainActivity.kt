@@ -367,6 +367,7 @@ fun BeatRow(
 
 @Composable
 fun BpmSelector(bpm: Int, onChange: (Int) -> Unit) {
+    var tapTimes by remember { mutableStateOf(listOf<Long>()) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onChange((bpm - 5).coerceAtLeast(20)) }, Modifier.size(56.dp)) { Text("−", fontSize = 28.sp) }
         Text("$bpm BPM", Modifier.padding(horizontal = 12.dp), fontSize = 26.sp)
@@ -380,6 +381,17 @@ fun BpmSelector(bpm: Int, onChange: (Int) -> Unit) {
             ) { Text(if (d > 0) "+$d" else "$d") }
         }
     }
+    OutlinedButton(
+        onClick = {
+            val now = System.currentTimeMillis()
+            tapTimes = (tapTimes + now).filter { now - it < 2000 }
+            if (tapTimes.size >= 2) {
+                val intervals = tapTimes.zipWithNext { a, b -> (b - a).toDouble() }
+                onChange((60000.0 / intervals.average()).toInt().coerceIn(20, 300))
+            }
+        },
+        modifier = Modifier.padding(top = 4.dp)
+    ) { Text("TAP TEMPO") }
 }
 
 @Composable

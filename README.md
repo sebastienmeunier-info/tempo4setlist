@@ -22,3 +22,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ## Notes techniques
 - Timing audio : thread dédié avec horloge `System.nanoTime()` (période en nanosecondes, pas `Thread.sleep(bpm)`), donc stabilité du tempo.
 - Sons générés par synthèse PCM (WAV écrits dans le cache), chargés via `SoundPool` ; le 1er temps est plus aigu/fort (accent).
+
+## Apercu
+
+![Apercu de l application](docs/mockup.png)

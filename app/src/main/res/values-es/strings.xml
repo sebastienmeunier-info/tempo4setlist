@@ -20,4 +20,5 @@
     <string name="sound_rim">Aro de caja</string>
     <string name="export_setlist">Exportar setlist</string>
     <string name="import_setlist">Importar setlist</string>
+    <string name="setlist_section">Setlist</string>
 </resources>

@@ -20,4 +20,5 @@
     <string name="sound_rim">Snare rim</string>
     <string name="export_setlist">Export setlist</string>
     <string name="import_setlist">Import setlist</string>
+    <string name="setlist_section">Setlist</string>
 </resources>

@@ -115,19 +115,6 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
         onDispose { engine.stop() }
     }
 
-    if (showSettings) {
-        SettingsScreen(
-            sound = sound,
-            onSound = { sound = it; prefs.edit().putInt("sound", it.ordinal).apply() },
-            accentIndex = accentColorIndex,
-            normalIndex = normalColorIndex,
-            onAccent = { accentColorIndex = it; prefs.edit().putInt("accentColor", it).apply() },
-            onNormal = { normalColorIndex = it; prefs.edit().putInt("normalColor", it).apply() },
-            onBack = { showSettings = false }
-        )
-        return
-    }
-
     val newTabName = stringResource(R.string.default_tab_name, tabs.size + 1)
     val context = LocalContext.current
 
@@ -156,17 +143,28 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
         }
     }
 
-    if (showTabEditor) {
-        TabEditorDialog(
-            tabs = tabs,
+    if (showSettings) {
+        SettingsScreen(
+            sound = sound,
+            onSound = { sound = it; prefs.edit().putInt("sound", it.ordinal).apply() },
+            accentIndex = accentColorIndex,
+            normalIndex = normalColorIndex,
+            onAccent = { accentColorIndex = it; prefs.edit().putInt("accentColor", it).apply() },
+            onNormal = { normalColorIndex = it; prefs.edit().putInt("normalColor", it).apply() },
             onExport = {
                 exportLauncher.launch("setlist.json")
-                showTabEditor = false
             },
             onImport = {
                 importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/*"))
-                showTabEditor = false
             },
+            onBack = { showSettings = false }
+        )
+        return
+    }
+
+    if (showTabEditor) {
+        TabEditorDialog(
+            tabs = tabs,
             onRename = { i, name ->
                 tabs = tabs.toMutableList().also { it[i] = it[i].copy(name = name) }; persist()
             },
@@ -480,8 +478,6 @@ fun TimeSignatureSelector(beats: Int, onChange: (Int) -> Unit) {
 @Composable
 fun TabEditorDialog(
     tabs: List<SongTab>,
-    onExport: () -> Unit,
-    onImport: () -> Unit,
     onRename: (Int, String) -> Unit,
     onMove: (Int, Int) -> Unit,
     onDelete: (Int) -> Unit,
@@ -531,18 +527,6 @@ fun TabEditorDialog(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(onClick = onExport, Modifier.weight(1f)) {
-                    Text(stringResource(R.string.export_setlist), maxLines = 1)
-                }
-                OutlinedButton(onClick = onImport, Modifier.weight(1f)) {
-                    Text(stringResource(R.string.import_setlist), maxLines = 1)
-                }
-            }
         },
         confirmButton = {
             Row {
@@ -561,30 +545,47 @@ fun SettingsScreen(
     normalIndex: Int,
     onAccent: (Int) -> Unit,
     onNormal: (Int) -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     onBack: () -> Unit
 ) {
+    val textColor = MaterialTheme.colorScheme.onBackground
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Text("←", fontSize = 24.sp) }
-            Text(stringResource(R.string.settings), fontSize = 24.sp)
+            IconButton(onClick = onBack) { Text("←", fontSize = 24.sp, color = textColor) }
+            Text(stringResource(R.string.settings), fontSize = 24.sp, color = textColor)
         }
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.sound_setting), fontSize = 18.sp)
+        Text(stringResource(R.string.sound_setting), fontSize = 18.sp, color = textColor)
         SoundFactory.SoundType.values().forEach { type ->
             Row(
                 Modifier.fillMaxWidth().clickable { onSound(type) }.padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(selected = sound == type, onClick = { onSound(type) })
-                Text(soundLabel(type), Modifier.padding(start = 8.dp))
+                Text(soundLabel(type), Modifier.padding(start = 8.dp), color = textColor)
             }
         }
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.accent_color_setting), fontSize = 18.sp)
+        Text(stringResource(R.string.accent_color_setting), fontSize = 18.sp, color = textColor)
         ColorRow(selected = accentIndex, onSelect = onAccent)
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.normal_color_setting), fontSize = 18.sp)
+        Text(stringResource(R.string.normal_color_setting), fontSize = 18.sp, color = textColor)
         ColorRow(selected = normalIndex, onSelect = onNormal)
+        Spacer(Modifier.height(24.dp))
+        Text(stringResource(R.string.setlist_section), fontSize = 18.sp, color = textColor)
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(onClick = onExport, Modifier.weight(1f)) {
+                Text(stringResource(R.string.export_setlist), color = textColor, maxLines = 1)
+            }
+            OutlinedButton(onClick = onImport, Modifier.weight(1f)) {
+                Text(stringResource(R.string.import_setlist), color = textColor, maxLines = 1)
+            }
+        }
     }
 }
 

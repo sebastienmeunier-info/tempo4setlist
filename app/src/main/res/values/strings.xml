@@ -20,4 +20,5 @@
     <string name="sound_rim">Rim de caisse claire</string>
     <string name="export_setlist">Exporter la setlist</string>
     <string name="import_setlist">Importer une setlist</string>
+    <string name="setlist_section">Setlist</string>
 </resources>

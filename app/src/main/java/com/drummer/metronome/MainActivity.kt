@@ -1,0 +1,545 @@
+package com.drummer.metronome
+
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class SongTab(
+    val id: Long,
+    var name: String,
+    var beats: Int,
+    var bpm: Int
+)
+
+object Palette {
+    val choices = listOf(
+        Color(0xFF2196F3), Color(0xFF4CAF50), Color(0xFFFF9800),
+        Color(0xFFE91E63), Color(0xFF9C27B0), Color(0xFFF44336),
+        Color(0xFF00BCD4), Color(0xFFFFEB3B)
+    )
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val (pool, sounds) = SoundFactory.build(this)
+        val engine = MetronomeEngine(pool, sounds)
+        val prefs = getSharedPreferences("metronome", MODE_PRIVATE)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme()) {
+                MetronomeApp(engine, prefs)
+            }
+        }
+    }
+}
+
+@Composable
+fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferences) {
+    var tabs by remember {
+        mutableStateOf(loadTabs(prefs).ifEmpty { listOf(SongTab(0L, "Morceau 1", 4, 100)) })
+    }
+    var selected by remember { mutableIntStateOf(0) }
+    var showSettings by remember { mutableStateOf(false) }
+    var showTabEditor by remember { mutableStateOf(false) }
+    var activeBeat by remember { mutableIntStateOf(-1) }
+    var playing by remember { mutableStateOf(false) }
+    var volume by remember { mutableFloatStateOf(prefs.getFloat("volume", 0.8f)) }
+    var sound by remember {
+        mutableStateOf(
+            SoundFactory.SoundType.values().getOrElse(prefs.getInt("sound", 0)) { SoundFactory.SoundType.CLICK }
+        )
+    }
+    var accentColorIndex by remember { mutableIntStateOf(prefs.getInt("accentColor", 4)) }
+    var normalColorIndex by remember { mutableIntStateOf(prefs.getInt("normalColor", 0)) }
+
+    val current = tabs.getOrNull(selected) ?: tabs.first()
+
+    fun persist() {
+        prefs.edit().putString("tabs", tabsToJson(tabs)).apply()
+    }
+
+    LaunchedEffect(playing, current.beats, current.bpm, volume, sound) {
+        engine.beatsPerBar = current.beats
+        engine.bpm = current.bpm
+        engine.volume = volume
+        engine.sound = sound
+        if (playing) {
+            activeBeat = -1
+            engine.onBeat = { activeBeat = it }
+            engine.start()
+        } else {
+            engine.stop()
+            activeBeat = -1
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { engine.stop() }
+    }
+
+    if (showSettings) {
+        SettingsScreen(
+            sound = sound,
+            onSound = { sound = it; prefs.edit().putInt("sound", it.ordinal).apply() },
+            accentIndex = accentColorIndex,
+            normalIndex = normalColorIndex,
+            onAccent = { accentColorIndex = it; prefs.edit().putInt("accentColor", it).apply() },
+            onNormal = { normalColorIndex = it; prefs.edit().putInt("normalColor", it).apply() },
+            onBack = { showSettings = false }
+        )
+        return
+    }
+
+    if (showTabEditor) {
+        TabEditorDialog(
+            tabs = tabs,
+            onRename = { i, name ->
+                tabs = tabs.toMutableList().also { it[i] = it[i].copy(name = name) }; persist()
+            },
+            onMove = { from, to ->
+                tabs = tabs.toMutableList().also { l -> l.add(to, l.removeAt(from)) }
+                if (selected == from) selected = to
+                persist()
+            },
+            onDelete = { i ->
+                if (tabs.size > 1) {
+                    tabs = tabs.toMutableList().also { it.removeAt(i) }
+                    selected = 0
+                    persist()
+                }
+            },
+            onAdd = {
+                tabs = tabs + SongTab(System.currentTimeMillis(), "Morceau ${tabs.size + 1}", 4, 100)
+                selected = tabs.size - 1
+                persist()
+            },
+            onDismiss = { showTabEditor = false }
+        )
+    }
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Row(
+            Modifier.fillMaxWidth().padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TabBar(
+                tabs = tabs,
+                selected = selected,
+                onSelect = { selected = it },
+                onMove = { from, to ->
+                    tabs = tabs.toMutableList().also { l -> l.add(to, l.removeAt(from)) }
+                    if (selected == from) selected = to
+                    persist()
+                },
+                onEdit = { showTabEditor = true },
+                modifier = Modifier.weight(1f)
+            )
+            VolumeControl(
+                volume = volume,
+                onChange = { volume = it; prefs.edit().putFloat("volume", it).apply() },
+                modifier = Modifier.padding(start = 8.dp)
+            )
+            IconButton(onClick = { showSettings = true }) {
+                Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
+            }
+        }
+        Text(
+            "Astuce : appui long sur un onglet puis glisser pour le déplacer",
+            Modifier.padding(horizontal = 16.dp),
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+        )
+
+        current.let { tab ->
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    "${tab.beats}/4 — ${tab.bpm} BPM",
+                    fontSize = 22.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(Modifier.height(8.dp))
+                BeatRow(
+                    beatCount = tab.beats,
+                    activeBeat = activeBeat,
+                    accentColor = Palette.choices[accentColorIndex],
+                    normalColor = Palette.choices[normalColorIndex]
+                )
+                Spacer(Modifier.height(16.dp))
+                BpmSelector(bpm = tab.bpm, onChange = { newBpm ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(bpm = newBpm) }
+                    persist()
+                })
+                Spacer(Modifier.height(8.dp))
+                TimeSignatureSelector(beats = tab.beats, onChange = { newBeats ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(beats = newBeats) }
+                    persist()
+                })
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = { playing = !playing },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (playing) Palette.choices[4] else Palette.choices[1]
+                    ),
+                    modifier = Modifier.height(64.dp).width(160.dp)
+                ) {
+                    Text(if (playing) "STOP" else "DÉMARRER", fontSize = 20.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TabBar(
+    tabs: List<SongTab>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onEdit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val currentTabs by rememberUpdatedState(tabs)
+    var draggingId by remember { mutableStateOf<Long?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    LazyRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        itemsIndexed(tabs, key = { _, t -> t.id }) { i, tab ->
+            val isDragging = tab.id == draggingId
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (i == selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.surfaceVariant,
+                shadowElevation = if (isDragging) 8.dp else 0.dp,
+                modifier = Modifier
+                    .zIndex(if (isDragging) 1f else 0f)
+                    .graphicsLayer { if (isDragging) translationY = -10.dp.toPx() }
+                    .pointerInput(Unit) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = {
+                                draggingId = tab.id
+                                dragOffset = 0f
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragOffset += amount.x
+                                val slotPx = 130.dp.toPx()
+                                val idx = currentTabs.indexOfFirst { it.id == draggingId }
+                                if (dragOffset > slotPx) {
+                                    if (idx in 0 until currentTabs.size - 1) onMove(idx, idx + 1)
+                                    dragOffset = 0f
+                                } else if (dragOffset < -slotPx) {
+                                    if (idx in 1 until currentTabs.size) onMove(idx, idx - 1)
+                                    dragOffset = 0f
+                                }
+                            },
+                            onDragEnd = { draggingId = null; dragOffset = 0f },
+                            onDragCancel = { draggingId = null; dragOffset = 0f }
+                        )
+                    }
+                    .clickable { onSelect(i) }
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(tab.name, maxLines = 1, fontSize = 14.sp)
+                }
+            }
+        }
+        item {
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.clickable { onEdit() }
+            ) {
+                Text("  ✎  ", Modifier.padding(vertical = 10.dp), fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun VolumeControl(volume: Float, onChange: (Float) -> Unit, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.width(90.dp).height(44.dp)) {
+        val w = maxWidth
+        Box(
+            Modifier
+                .width(w)
+                .height(44.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+
+        ) {
+            Box(
+                Modifier
+                    .fillMaxHeight(volume.coerceIn(0f, 1f))
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    .align(Alignment.CenterStart)
+            )
+            Text(
+                "${(volume * 100).toInt()}%",
+                Modifier.align(Alignment.Center),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 12.sp
+            )
+            val pointer = Modifier.pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    onChange((down.position.x / w.toPx()).coerceIn(0f, 1f))
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val pressed = event.changes.any { it.pressed }
+                        if (!pressed) break
+                        onChange((event.changes.first().position.x / w.toPx()).coerceIn(0f, 1f))
+                        event.changes.forEach { it.consume() }
+                    }
+                }
+            }
+            Box(Modifier.matchParentSize().then(pointer))
+        }
+    }
+}
+
+@Composable
+fun BeatRow(
+    beatCount: Int,
+    activeBeat: Int,
+    accentColor: Color,
+    normalColor: Color
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        repeat(beatCount.coerceIn(1, 16)) { i ->
+            val isAccent = i == 0
+            val isActive = i == activeBeat
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(84.dp)
+                    .background(
+                        if (isActive) accentColor
+                        else if (isAccent) accentColor.copy(alpha = 0.35f)
+                        else normalColor.copy(alpha = 0.25f),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .border(
+                        width = if (isAccent) 4.dp else 2.dp,
+                        color = if (isAccent) accentColor else normalColor,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+            )
+        }
+    }
+}
+
+@Composable
+fun BpmSelector(bpm: Int, onChange: (Int) -> Unit) {
+    var tapTimes by remember { mutableStateOf(listOf<Long>()) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onChange((bpm - 5).coerceAtLeast(20)) }, Modifier.size(56.dp)) { Text("−", fontSize = 28.sp) }
+        Text("$bpm BPM", Modifier.padding(horizontal = 12.dp), fontSize = 26.sp)
+        IconButton(onClick = { onChange((bpm + 5).coerceAtMost(300)) }, Modifier.size(56.dp)) { Text("+", fontSize = 28.sp) }
+    }
+    Row {
+        listOf(-10, -1, +1, +10).forEach { d ->
+            OutlinedButton(
+                onClick = { onChange((bpm + d).coerceIn(20, 300)) },
+                modifier = Modifier.padding(4.dp)
+            ) { Text(if (d > 0) "+$d" else "$d") }
+        }
+    }
+    OutlinedButton(
+        onClick = {
+            val now = System.currentTimeMillis()
+            tapTimes = (tapTimes + now).filter { now - it < 2000 }
+            if (tapTimes.size >= 2) {
+                val intervals = tapTimes.zipWithNext { a, b -> (b - a).toDouble() }
+                onChange((60000.0 / intervals.average()).toInt().coerceIn(20, 300))
+            }
+        },
+        modifier = Modifier.padding(top = 4.dp)
+    ) { Text("TAP TEMPO") }
+}
+
+@Composable
+fun TimeSignatureSelector(beats: Int, onChange: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(2 to "2/4", 3 to "3/4", 4 to "4/4", 5 to "5/4", 6 to "6/8", 7 to "7/8").forEach { (b, label) ->
+            FilterChip(
+                selected = beats == b,
+                onClick = { onChange(b) },
+                label = { Text(label) }
+            )
+        }
+    }
+}
+
+@Composable
+fun TabEditorDialog(
+    tabs: List<SongTab>,
+    onRename: (Int, String) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onDelete: (Int) -> Unit,
+    onAdd: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var renaming by remember { mutableStateOf<Int?>(null) }
+    var nameDraft by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Gérer les onglets") },
+        text = {
+            LazyColumn {
+                itemsIndexed(tabs, key = { _, t -> t.id }) { i, tab ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (renaming == i) {
+                            OutlinedTextField(
+                                value = nameDraft,
+                                onValueChange = { nameDraft = it },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true
+                            )
+                            TextButton(onClick = {
+                                if (nameDraft.isNotBlank()) onRename(i, nameDraft.trim())
+                                renaming = null
+                            }) { Text("OK") }
+                        } else {
+                            Text(tab.name, Modifier.weight(1f), maxLines = 1)
+                            IconButton(onClick = { renaming = i; nameDraft = tab.name }, Modifier.size(40.dp)) { Text("✎", fontSize = 16.sp) }
+                            IconButton(
+                                onClick = { if (i > 0) onMove(i, i - 1) },
+                                enabled = i > 0
+                            ) { Text("←", fontSize = 16.sp) }
+                            IconButton(
+                                onClick = { if (i < tabs.size - 1) onMove(i, i + 1) },
+                                enabled = i < tabs.size - 1
+                            ) { Text("→", fontSize = 16.sp) }
+                            IconButton(
+                                onClick = { onDelete(i) },
+                                enabled = tabs.size > 1
+                            ) { Text("🗑", fontSize = 16.sp) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Row {
+                TextButton(onClick = onAdd) { Text("+ Nouveau") }
+                TextButton(onClick = onDismiss) { Text("Fermer") }
+            }
+        }
+    )
+}
+
+@Composable
+fun SettingsScreen(
+    sound: SoundFactory.SoundType,
+    onSound: (SoundFactory.SoundType) -> Unit,
+    accentIndex: Int,
+    normalIndex: Int,
+    onAccent: (Int) -> Unit,
+    onNormal: (Int) -> Unit,
+    onBack: () -> Unit
+) {
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Text("←", fontSize = 24.sp) }
+            Text("Paramètres", fontSize = 24.sp)
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("Son du métronome", fontSize = 18.sp)
+        SoundFactory.SoundType.values().forEach { type ->
+            Row(
+                Modifier.fillMaxWidth().clickable { onSound(type) }.padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(selected = sound == type, onClick = { onSound(type) })
+                Text(type.label, Modifier.padding(start = 8.dp))
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("Couleur du 1er temps (accent)", fontSize = 18.sp)
+        ColorRow(selected = accentIndex, onSelect = onAccent)
+        Spacer(Modifier.height(16.dp))
+        Text("Couleur des autres temps", fontSize = 18.sp)
+        ColorRow(selected = normalIndex, onSelect = onNormal)
+    }
+}
+
+@Composable
+fun ColorRow(selected: Int, onSelect: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Palette.choices.forEachIndexed { i, color ->
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .background(color, CircleShape)
+                    .border(
+                        width = if (i == selected) 4.dp else 0.dp,
+                        color = Color.White,
+                        shape = CircleShape
+                    )
+                    .clickable { onSelect(i) }
+            )
+        }
+    }
+}
+
+private fun tabsToJson(tabs: List<SongTab>): String {
+    val arr = JSONArray()
+    tabs.forEach { t ->
+        arr.put(JSONObject().put("id", t.id).put("name", t.name).put("beats", t.beats).put("bpm", t.bpm))
+    }
+    return arr.toString()
+}
+
+private fun loadTabs(prefs: android.content.SharedPreferences): List<SongTab> {
+    val raw = prefs.getString("tabs", null) ?: return emptyList()
+    return try {
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            SongTab(o.getLong("id"), o.getString("name"), o.getInt("beats"), o.getInt("bpm"))
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+}

@@ -10,7 +10,7 @@ Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
 - **Paramètres** : choix du son (clic, bloc de bois, bip, rim) et des couleurs (accent / autres temps)
 - Persistance des morceaux et réglages (SharedPreferences)
 - Écran maintenu allumé pendant l'utilisation (FLAG_KEEP_SCREEN_ON)
-- **Mode « Ne pas déranger » automatique** : entrer en mode scène (paysage) active le mode prioritaire (DND) si l'autorisation a été accordée ; il est restauré en sortant du paysage. Au premier passage, l'app propose d'accorder l'autorisation (une fois).
+- **Silence automatique en mode scène** : entrer en mode scène (paysage) met à zéro les volumes sonnerie, notifications, alarme et système ; ils sont restaurés en sortant du paysage. Le volume du métronome (piloté dans l'app) n'est pas affecté.
 - **Mode paysage « scène »** : seuls les temps visuels et le bouton DÉMARRER/STOP sont affichés (réglages et astuce masqués), temps agrandis
 - **Import/export de la setlist** : boutons dans le dialogue des onglets (Android, Storage Access Framework) et les paramètres (web) ; format JSON commun aux deux plateformes (`[{id, name, beats, bpm}]`), exportable depuis l'une et importable dans l'autre
 - **Langues** : français (défaut), anglais, espagnol — selon la langue de l'appareil (ressources `values/`, `values-en/`, `values-es/`)

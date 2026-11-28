@@ -1,11 +1,9 @@
 package com.drummer.metronome
 
-import android.app.NotificationManager
 import android.content.Context
-import android.content.Intent
 import android.content.res.Configuration
+import android.media.AudioManager
 import android.net.Uri
-import android.provider.Settings
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -196,25 +194,25 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     DisposableEffect(isLandscape) {
-        val nm = context.getSystemService(NotificationManager::class.java)
-        var changed = false
-        var previous = NotificationManager.INTERRUPTION_FILTER_ALL
-        if (nm != null && isLandscape) {
-            if (nm.isNotificationPolicyAccessGranted) {
-                previous = nm.currentInterruptionFilter
-                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-                changed = true
-            } else if (!prefs.getBoolean("dndPrompted", false)) {
-                prefs.edit().putBoolean("dndPrompted", true).apply()
-                context.startActivity(
-                    Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
+        val am = context.getSystemService(AudioManager::class.java)
+        val streams = listOf(
+            AudioManager.STREAM_RING,
+            AudioManager.STREAM_NOTIFICATION,
+            AudioManager.STREAM_ALARM,
+            AudioManager.STREAM_SYSTEM
+        )
+        val saved = mutableMapOf<Int, Int>()
+        if (am != null && isLandscape) {
+            streams.forEach { s ->
+                runCatching {
+                    saved[s] = am.getStreamVolume(s)
+                    am.setStreamVolume(s, 0, 0)
+                }
             }
         }
         onDispose {
-            if (changed) {
-                nm?.setInterruptionFilter(previous)
+            saved.forEach { (s, v) ->
+                runCatching { am?.setStreamVolume(s, v, 0) }
             }
         }
     }

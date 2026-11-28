@@ -3,7 +3,7 @@
 Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
 
 ## Fonctionnalités
-- **Onglets** façon navigateur : un onglet = un morceau (renommer, réordonner, ajouter, supprimer via ✎)
+- **Onglets** façon navigateur : un onglet = un morceau (renommer, ajouter, supprimer via ✎ ; réordonner par drag & drop : appui long puis glisser)
 - **Mesure** : 2/4, 3/4, 4/4, 5/4, 6/8, 7/8 — autant de rectangles que de temps, qui s'allument en rythme (le 1er temps a une couleur d'accent distincte)
 - **Tempo** : 20–300 BPM, réglages grossiers (−/+) et fins (−10/−1/+1/+10)
 - **Volume** : contrôleur tactile en haut à droite (glisser pour régler)

@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -19,7 +20,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONArray
@@ -148,6 +151,11 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 tabs = tabs,
                 selected = selected,
                 onSelect = { selected = it },
+                onMove = { from, to ->
+                    tabs = tabs.toMutableList().also { l -> l.add(to, l.removeAt(from)) }
+                    if (selected == from) selected = to
+                    persist()
+                },
                 onEdit = { showTabEditor = true },
                 modifier = Modifier.weight(1f)
             )
@@ -160,6 +168,12 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
             }
         }
+        Text(
+            "Astuce : appui long sur un onglet puis glisser pour le déplacer",
+            Modifier.padding(horizontal = 16.dp),
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+        )
 
         current.let { tab ->
             Column(
@@ -208,19 +222,51 @@ fun TabBar(
     tabs: List<SongTab>,
     selected: Int,
     onSelect: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
     onEdit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val currentTabs by rememberUpdatedState(tabs)
+    var draggingId by remember { mutableStateOf<Long?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
     LazyRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         itemsIndexed(tabs, key = { _, t -> t.id }) { i, tab ->
+            val isDragging = tab.id == draggingId
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = if (i == selected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.clickable { onSelect(i) }
+                shadowElevation = if (isDragging) 8.dp else 0.dp,
+                modifier = Modifier
+                    .zIndex(if (isDragging) 1f else 0f)
+                    .graphicsLayer { if (isDragging) translationY = -10.dp.toPx() }
+                    .pointerInput(Unit) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = {
+                                draggingId = tab.id
+                                dragOffset = 0f
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragOffset += amount.x
+                                val slotPx = 130.dp.toPx()
+                                val idx = currentTabs.indexOfFirst { it.id == draggingId }
+                                if (dragOffset > slotPx) {
+                                    if (idx in 0 until currentTabs.size - 1) onMove(idx, idx + 1)
+                                    dragOffset = 0f
+                                } else if (dragOffset < -slotPx) {
+                                    if (idx in 1 until currentTabs.size) onMove(idx, idx - 1)
+                                    dragOffset = 0f
+                                }
+                            },
+                            onDragEnd = { draggingId = null; dragOffset = 0f },
+                            onDragCancel = { draggingId = null; dragOffset = 0f }
+                        )
+                    }
+                    .clickable { onSelect(i) }
             ) {
                 Row(
                     Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

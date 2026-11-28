@@ -195,13 +195,13 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                     normalColor = Palette.choices[normalColorIndex]
                 )
                 Spacer(Modifier.height(16.dp))
-                BpmSelector(bpm = tab.bpm, onChange = {
-                    tabs = tabs.toMutableList().also { it[selected] = it[selected].copy(bpm = it) }
+                BpmSelector(bpm = tab.bpm, onChange = { newBpm ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(bpm = newBpm) }
                     persist()
                 })
                 Spacer(Modifier.height(8.dp))
-                TimeSignatureSelector(beats = tab.beats, onChange = {
-                    tabs = tabs.toMutableList().also { it[selected] = it[selected].copy(beats = it) }
+                TimeSignatureSelector(beats = tab.beats, onChange = { newBeats ->
+                    tabs = tabs.toMutableList().also { l -> l[selected] = l[selected].copy(beats = newBeats) }
                     persist()
                 })
                 Spacer(Modifier.height(16.dp))

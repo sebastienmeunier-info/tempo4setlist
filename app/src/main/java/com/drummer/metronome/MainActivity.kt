@@ -1,5 +1,6 @@
 package com.drummer.metronome
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONArray
@@ -170,12 +172,14 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
             }
         }
-        Text(
-            "Astuce : appui long sur un onglet puis glisser pour le déplacer",
-            Modifier.padding(horizontal = 16.dp),
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
-        )
+        if (LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
+            Text(
+                "Astuce : appui long sur un onglet puis glisser pour le déplacer",
+                Modifier.padding(horizontal = 16.dp),
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+            )
+        }
 
         current.let { tab ->
             Column(

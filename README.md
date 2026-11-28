@@ -11,6 +11,7 @@ Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
 - Persistance des morceaux et réglages (SharedPreferences)
 - Écran maintenu allumé pendant l'utilisation (FLAG_KEEP_SCREEN_ON)
 - **Mode paysage « scène »** : seuls les temps visuels et le bouton DÉMARRER/STOP sont affichés (réglages et astuce masqués), temps agrandis
+- **Import/export de la setlist** : boutons dans le dialogue des onglets (Android, Storage Access Framework) et les paramètres (web) ; format JSON commun aux deux plateformes (`[{id, name, beats, bpm}]`), exportable depuis l'une et importable dans l'autre
 - **Langues** : français (défaut), anglais, espagnol — selon la langue de l'appareil (ressources `values/`, `values-en/`, `values-es/`)
 
 ## Build

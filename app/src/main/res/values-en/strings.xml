@@ -18,4 +18,6 @@
     <string name="sound_woodblock">Woodblock</string>
     <string name="sound_beep">Electronic beep</string>
     <string name="sound_rim">Snare rim</string>
+    <string name="export_setlist">Export setlist</string>
+    <string name="import_setlist">Import setlist</string>
 </resources>

@@ -106,6 +106,12 @@
     <div class="palette" id="palaccent"></div>
     <h3>Couleur des autres temps</h3>
     <div class="palette" id="palnormal"></div>
+    <h3>Setlist</h3>
+    <div class="dlgrow">
+      <button class="iconbtn grow" id="exportbtn">Exporter (JSON)</button>
+      <button class="iconbtn grow" id="importbtn">Importer (JSON)</button>
+    </div>
+    <input type="file" id="importfile" accept="application/json,.json" style="display:none">
     <div class="dlgrow" style="justify-content:flex-end">
       <button class="iconbtn" onclick="document.getElementById('setdlg').close()">Fermer</button>
     </div>
@@ -383,6 +389,48 @@ document.getElementById("settingsbtn").onclick = () => {
     });
   });
   document.getElementById("setdlg").showModal();
+};
+
+function ensureIds(list) {
+  return list.map((t) => Object.assign({ id: Date.now() + Math.floor(Math.random() * 1000) }, t));
+}
+
+state.tabs = ensureIds(state.tabs);
+
+const exportBtn = document.getElementById("exportbtn");
+exportBtn.onclick = () => {
+  const data = state.tabs.map((t) => ({ id: t.id, name: t.name, beats: t.beats, bpm: t.bpm }));
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "setlist.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+const importFile = document.getElementById("importfile");
+document.getElementById("importbtn").onclick = () => importFile.click();
+importFile.onchange = () => {
+  const f = importFile.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const arr = JSON.parse(reader.result);
+      if (Array.isArray(arr) && arr.length && arr.every((t) => t.name && t.beats && t.bpm)) {
+        state.tabs = ensureIds(arr.map((t) => ({
+          id: t.id || undefined, name: String(t.name),
+          beats: Math.min(16, Math.max(1, t.beats | 0)),
+          bpm: Math.min(300, Math.max(20, t.bpm | 0))
+        })));
+        state.selected = 0;
+        save(); render();
+        document.getElementById("setdlg").close();
+      }
+    } catch (e) { /* fichier invalide : ignor\u00e9 */ }
+  };
+  reader.readAsText(f);
+  importFile.value = "";
 };
 
 render();

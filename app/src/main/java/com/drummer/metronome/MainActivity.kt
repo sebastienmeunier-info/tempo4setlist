@@ -1,8 +1,11 @@
 package com.drummer.metronome
 
+import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
+import android.provider.Settings
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -191,6 +194,30 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
 
     val isLandscape =
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    DisposableEffect(isLandscape) {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        var changed = false
+        var previous = NotificationManager.INTERRUPTION_FILTER_ALL
+        if (nm != null && isLandscape) {
+            if (nm.isNotificationPolicyAccessGranted) {
+                previous = nm.currentInterruptionFilter
+                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                changed = true
+            } else if (!prefs.getBoolean("dndPrompted", false)) {
+                prefs.edit().putBoolean("dndPrompted", true).apply()
+                context.startActivity(
+                    Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+        }
+        onDispose {
+            if (changed) {
+                nm?.setInterruptionFilter(previous)
+            }
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
@@ -436,11 +463,6 @@ fun BeatRow(
 @Composable
 fun BpmSelector(bpm: Int, onChange: (Int) -> Unit) {
     var tapTimes by remember { mutableStateOf(listOf<Long>()) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onChange((bpm - 5).coerceAtLeast(20)) }, Modifier.size(56.dp)) { Text("−", fontSize = 28.sp) }
-        Text("$bpm BPM", Modifier.padding(horizontal = 12.dp), fontSize = 26.sp)
-        IconButton(onClick = { onChange((bpm + 5).coerceAtMost(300)) }, Modifier.size(56.dp)) { Text("+", fontSize = 28.sp) }
-    }
     Row {
         listOf(-10, -1, +1, +10).forEach { d ->
             OutlinedButton(

@@ -1,0 +1,16 @@
+Un metrónomo pensado para bateristas.
+
+Cada pestaña es una canción: ajusta el compás (2/4 a 7/8) y el tempo, y mira los tiempos iluminarse al ritmo — el primer tiempo tiene un color y un acento sonoro distintos.
+
+Características:
+- Pestañas tipo navegador: una por canción, renombrables, reordenables arrastrando
+- Compases: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8
+- Tempo 20-300 BPM, ajuste fino y tap tempo
+- Control de volumen táctil, siempre a mano
+- 4 sonidos (clic, bloque de madera, pitido, aro de caja), colores configurables
+- Modo apaisado « escenario »: solo los tiempos y el botón EMPEZAR/STOP
+- Importación/exportación de la setlist (JSON), común con la versión web
+- Pantalla siempre encendida durante el uso
+- Español, francés, inglés
+
+Licencia GPL-3.0.

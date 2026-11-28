@@ -1,0 +1,1 @@
+Métronome sonore et visuel, un onglet par morceau, tap tempo, mode scène.

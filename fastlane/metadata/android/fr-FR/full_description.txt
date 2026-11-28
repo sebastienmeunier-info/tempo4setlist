@@ -1,0 +1,16 @@
+Un métronome pensé pour les batteurs.
+
+Chaque onglet est un morceau : réglez la mesure (2/4 à 7/8) et le tempo, et regardez les temps s'allumer en rythme — le premier temps a une couleur et un son d'accent distincts.
+
+Fonctionnalités :
+- Onglets façon navigateur : un par morceau, renommables, réordonnables par glisser-déposer
+- Mesures : 2/4, 3/4, 4/4, 5/4, 6/8, 7/8
+- Tempo 20-300 BPM, réglages fins et tap tempo
+- Contrôleur de volume tactile, toujours à portée
+- 4 sons (clic, bloc de bois, bip, rim), couleurs configurables
+- Mode paysage « scène » : seuls les temps et le bouton DÉMARRER/STOP
+- Import/export de la setlist (JSON), commun avec la version web
+- Écran maintenu allumé pendant l'utilisation
+- Français, anglais, espagnol
+
+Sous licence GPL-3.0.

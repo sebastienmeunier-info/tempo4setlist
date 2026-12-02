@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +29,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.zIndex
@@ -406,7 +411,12 @@ fun TabBar(
 
 @Composable
 fun VolumeControl(volume: Float, onChange: (Float) -> Unit, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.fillMaxWidth().height(48.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        SpeakerIcon(
+            Modifier.padding(end = 12.dp),
+            MaterialTheme.colorScheme.onSurface
+        )
+        BoxWithConstraints(Modifier.weight(1f).height(48.dp)) {
         val w = maxWidth
         Box(
             Modifier
@@ -417,7 +427,8 @@ fun VolumeControl(volume: Float, onChange: (Float) -> Unit, modifier: Modifier =
         ) {
             Box(
                 Modifier
-                    .fillMaxHeight(volume.coerceIn(0f, 1f))
+                    .fillMaxWidth(volume.coerceIn(0f, 1f))
+                    .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.primary, CircleShape)
                     .align(Alignment.CenterStart)
             )
@@ -442,6 +453,35 @@ fun VolumeControl(volume: Float, onChange: (Float) -> Unit, modifier: Modifier =
             }
             Box(Modifier.matchParentSize().then(pointer))
         }
+        }
+    }
+}
+
+@Composable
+fun SpeakerIcon(modifier: Modifier = Modifier, tint: Color) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val body = Path().apply {
+            moveTo(0f, h * 0.35f)
+            lineTo(w * 0.3f, h * 0.35f)
+            lineTo(w * 0.55f, h * 0.15f)
+            lineTo(w * 0.55f, h * 0.85f)
+            lineTo(w * 0.3f, h * 0.65f)
+            lineTo(0f, h * 0.65f)
+            close()
+        }
+        drawPath(body, tint)
+        drawArc(
+            tint, startAngle = -40f, sweepAngle = 80f, useCenter = false,
+            topLeft = Offset(w * 0.58f, h * 0.25f), size = Size(w * 0.3f, h * 0.5f),
+            style = Stroke(width = w * 0.07f)
+        )
+        drawArc(
+            tint, startAngle = -40f, sweepAngle = 80f, useCenter = false,
+            topLeft = Offset(w * 0.48f, h * 0.1f), size = Size(w * 0.5f, h * 0.8f),
+            style = Stroke(width = w * 0.07f)
+        )
     }
 }
 

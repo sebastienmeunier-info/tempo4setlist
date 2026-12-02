@@ -226,7 +226,7 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 Image(
                     painter = painterResource(R.drawable.logo),
                     contentDescription = null,
-                    modifier = Modifier.padding(top = 10.dp).height(30.dp).alpha(0.9f)
+                    modifier = Modifier.padding(top = 10.dp).height(50.dp).alpha(0.9f)
                 )
             }
         }

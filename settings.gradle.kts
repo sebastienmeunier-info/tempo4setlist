@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "MetronomeDrummer"
+rootProject.name = "TempoSetlist"
 include(":app")

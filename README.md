@@ -1,6 +1,6 @@
-# Métronome (batterie) — Android
+# TempoSetlist — Métronome (batterie), Android
 
-Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
+TempoSetlist est un métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose : un onglet par morceau de votre setlist, avec tempo, mesure, sons et couleurs réglables.
 
 ## Fonctionnalités
 - **Onglets** façon navigateur : un onglet = un morceau (renommer, ajouter, supprimer via ✎ ; réordonner par drag & drop : appui long puis glisser)

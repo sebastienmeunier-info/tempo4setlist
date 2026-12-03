@@ -1,6 +1,7 @@
 package com.drummer.metronome
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.media.AudioManager
 import android.net.Uri
@@ -341,6 +342,33 @@ fun MetronomeApp(engine: MetronomeEngine, prefs: android.content.SharedPreferenc
                 ) {
                     Text("⚙", fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
                 }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.license_line),
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                )
+                Text(
+                    stringResource(R.string.credit_line),
+                    Modifier
+                        .padding(start = 2.dp)
+                        .clickable {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://www.sebastienmeunier.info")
+                                )
+                            )
+                        },
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                )
             }
         }
     }

@@ -21,4 +21,7 @@
     <string name="export_setlist">Exportar setlist</string>
     <string name="import_setlist">Importar setlist</string>
     <string name="setlist_section">Setlist</string>
+    <string name="rotate_hint">Gira el móvil en horizontal para activar el modo directo</string>
+    <string name="license_line">Metrónomo · Licencia GPL-3.0 · </string>
+    <string name="credit_line">ideado por Sébastien Meunier</string>
 </resources>

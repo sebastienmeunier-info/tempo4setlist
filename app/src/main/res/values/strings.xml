@@ -21,4 +21,7 @@
     <string name="export_setlist">Exporter la setlist</string>
     <string name="import_setlist">Importer une setlist</string>
     <string name="setlist_section">Setlist</string>
+    <string name="rotate_hint">N&#8217;hésitez pas à tourner votre mobile à l&#8217;horizontale pour activer le mode live</string>
+    <string name="license_line">Métronome · Licence GPL-3.0 · </string>
+    <string name="credit_line">imaginé par Sébastien Meunier</string>
 </resources>

@@ -21,4 +21,7 @@
     <string name="export_setlist">Export setlist</string>
     <string name="import_setlist">Import setlist</string>
     <string name="setlist_section">Setlist</string>
+    <string name="rotate_hint">Feel free to turn your phone sideways to activate live mode</string>
+    <string name="license_line">Metronome · GPL-3.0 license · </string>
+    <string name="credit_line">designed by Sébastien Meunier</string>
 </resources>

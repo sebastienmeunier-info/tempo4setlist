@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Métronome</string>
+    <string name="app_name">TempoSetlist</string>
+    <string name="hint_drag_drop">Astuce : appui long sur un onglet puis glisser pour le déplacer</string>
+    <string name="start">DÉMARRER</string>
+    <string name="stop">STOP</string>
+    <string name="tap_tempo">TAP TEMPO</string>
+    <string name="manage_tabs">Gérer les onglets</string>
+    <string name="ok">OK</string>
+    <string name="close">Fermer</string>
+    <string name="new_tab">+ Nouveau</string>
+    <string name="settings">Paramètres</string>
+    <string name="sound_setting">Son du métronome</string>
+    <string name="accent_color_setting">Couleur du 1er temps (accent)</string>
+    <string name="normal_color_setting">Couleur des autres temps</string>
+    <string name="default_tab_name">Morceau %1$d</string>
+    <string name="sound_click">Clic sec</string>
+    <string name="sound_woodblock">Bloc de bois</string>
+    <string name="sound_beep">Bip électronique</string>
+    <string name="sound_rim">Rim de caisse claire</string>
+    <string name="export_setlist">Exporter la setlist</string>
+    <string name="import_setlist">Importer une setlist</string>
+    <string name="setlist_section">Setlist</string>
+    <string name="rotate_hint">N&#8217;hésitez pas à tourner votre mobile à l&#8217;horizontale pour activer le mode live</string>
+    <string name="license_line">TempoSetlist · Licence GPL-3.0 · </string>
+    <string name="credit_line">imaginé par Sébastien Meunier</string>
 </resources>

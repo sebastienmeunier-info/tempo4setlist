@@ -1,0 +1,25 @@
+# F-Droid build metadata (a soumettre via merge request sur fdroid/fdroiddata)
+Categories:
+  - Multimedia
+License: GPL-3.0-only
+AuthorName: sebastienmeunier-info
+SourceCode: https://github.com/sebastienmeunier-info/tempo4setlist
+IssueTracker: https://github.com/sebastienmeunier-info/tempo4setlist/issues
+Summary: TempoSetlist — audio and visual metronome, one tab per song
+Description: |-
+    A metronome designed for drummers. Each tab is a song: set the time
+    signature (2/4 to 7/8) and the tempo, and watch the beats light up in
+    rhythm. Tap tempo, touch volume control, 4 sounds, configurable colors,
+    landscape "stage" mode, setlist import/export, EN/FR/ES.
+RepoType: git
+Repo: https://github.com/sebastienmeunier-info/tempo4setlist
+Builds:
+  - versionName: '1.2'
+    versionCode: 3
+    commit: v1.2
+    gradle:
+      - yes
+AutoUpdateMode: Version v
+UpdateCheckMode: Tags
+CurrentVersion: '1.2'
+CurrentVersionCode: 3

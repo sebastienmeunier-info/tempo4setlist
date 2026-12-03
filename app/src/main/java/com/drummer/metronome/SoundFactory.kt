@@ -6,11 +6,11 @@ import android.media.SoundPool
 
 object SoundFactory {
 
-    enum class SoundType(val label: String) {
-        CLICK("Clic sec"),
-        WOODBLOCK("Bloc de bois"),
-        BEEP("Bip électronique"),
-        RIM("Rim de caisse claire")
+    enum class SoundType {
+        CLICK,
+        WOODBLOCK,
+        BEEP,
+        RIM
     }
 
     private const val SAMPLE_RATE = 44100

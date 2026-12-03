@@ -1,15 +1,15 @@
 {
-  "name": "Métronome",
-  "short_name": "Métronome",
+  "name": "TempoSetlist",
+  "short_name": "TempoSetlist",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#001A0D",
+  "theme_color": "#001A0D",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

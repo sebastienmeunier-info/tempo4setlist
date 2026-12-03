@@ -1,6 +1,6 @@
-# Métronome (batterie) — Android
+# TempoSetlist — Métronome (batterie), Android
 
-Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
+TempoSetlist est un métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose : un onglet par morceau de votre setlist, avec tempo, mesure, sons et couleurs réglables.
 
 ## Fonctionnalités
 - **Onglets** façon navigateur : un onglet = un morceau (renommer, ajouter, supprimer via ✎ ; réordonner par drag & drop : appui long puis glisser)
@@ -10,6 +10,10 @@ Métronome sonore et visuel pour batteur, en Kotlin + Jetpack Compose.
 - **Paramètres** : choix du son (clic, bloc de bois, bip, rim) et des couleurs (accent / autres temps)
 - Persistance des morceaux et réglages (SharedPreferences)
 - Écran maintenu allumé pendant l'utilisation (FLAG_KEEP_SCREEN_ON)
+- **Silence automatique en mode scène** : entrer en mode scène (paysage) met à zéro les volumes sonnerie, notifications, alarme et système ; ils sont restaurés en sortant du paysage. Le volume du métronome (piloté dans l'app) n'est pas affecté.
+- **Mode paysage « scène »** : seuls les temps visuels et le bouton DÉMARRER/STOP sont affichés (réglages et astuce masqués), temps agrandis
+- **Import/export de la setlist** : boutons dans le dialogue des onglets (Android, Storage Access Framework) et les paramètres (web) ; format JSON commun aux deux plateformes (`[{id, name, beats, bpm}]`), exportable depuis l'une et importable dans l'autre
+- **Langues** : français (défaut), anglais, espagnol — selon la langue de l'appareil (ressources `values/`, `values-en/`, `values-es/`)
 
 ## Build
 ```bash
@@ -43,3 +47,22 @@ cd web
 python3 -m http.server 8080
 ```
 Puis ouvrir `http://localhost:8080`. Ouvrir `web/index.html` directement dans un navigateur fonctionne aussi (mode fichier), au service worker près.
+
+## Licence
+
+Ce projet est sous licence **GPL-3.0** (voir `LICENSE`).
+
+## F-Droid
+
+Les métadonnées de build pour F-Droid sont dans `metadata/com.drummer.metronome.yml` et `fastlane/metadata/android/` (titres, descriptions et captures EN/FR/ES). Pour soumettre l'app :
+1. Fork/clone de [fdroid/fdroiddata](https://gitlab.com/fdroid/fdroiddata)
+2. Copier `metadata/com.drummer.metronome.yml` à la racine de `metadata/`
+3. Ouvrir une merge request sur GitLab F-Droid
+
+## Version iOS (PWA)
+
+Pas d'app native requise : la version web est une **PWA installable sur iPhone/iPad** :
+1. Ouvrir l'URL du site dans **Safari** (obligatoire, pas Chrome)
+2. Bouton **Partager** → **Sur l'écran d'accueil**
+3. L'app s'ouvre en plein écran, avec son icône, et **fonctionne hors ligne** (service worker)
+Spécificités iOS intégrées : `apple-touch-icon`, zones de sécurité (encoche/barre d'accueil) via `env(safe-area-inset-*)`, barre d'état translucide.

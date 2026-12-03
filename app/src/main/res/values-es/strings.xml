@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TempoSetlist</string>
+    <string name="hint_drag_drop">Consejo: mantén pulsada una pestaña y arrástrala para moverla</string>
+    <string name="start">EMPEZAR</string>
+    <string name="stop">STOP</string>
+    <string name="tap_tempo">TAP TEMPO</string>
+    <string name="manage_tabs">Gestionar pestañas</string>
+    <string name="ok">OK</string>
+    <string name="close">Cerrar</string>
+    <string name="new_tab">+ Nueva</string>
+    <string name="settings">Ajustes</string>
+    <string name="sound_setting">Sonido del metrónomo</string>
+    <string name="accent_color_setting">Color del primer tiempo (acento)</string>
+    <string name="normal_color_setting">Color de los demás tiempos</string>
+    <string name="default_tab_name">Canción %1$d</string>
+    <string name="sound_click">Clic seco</string>
+    <string name="sound_woodblock">Bloque de madera</string>
+    <string name="sound_beep">Pitido electrónico</string>
+    <string name="sound_rim">Aro de caja</string>
+    <string name="export_setlist">Exportar setlist</string>
+    <string name="import_setlist">Importar setlist</string>
+    <string name="setlist_section">Setlist</string>
+    <string name="rotate_hint">Gira el móvil en horizontal para activar el modo directo</string>
+    <string name="license_line">TempoSetlist · Licencia GPL-3.0 · </string>
+    <string name="credit_line">ideado por Sébastien Meunier</string>
+</resources>

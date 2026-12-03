@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TempoSetlist</string>
+    <string name="hint_drag_drop">Tip: long-press a tab then drag to move it</string>
+    <string name="start">START</string>
+    <string name="stop">STOP</string>
+    <string name="tap_tempo">TAP TEMPO</string>
+    <string name="manage_tabs">Manage tabs</string>
+    <string name="ok">OK</string>
+    <string name="close">Close</string>
+    <string name="new_tab">+ New</string>
+    <string name="settings">Settings</string>
+    <string name="sound_setting">Metronome sound</string>
+    <string name="accent_color_setting">Downbeat color (accent)</string>
+    <string name="normal_color_setting">Other beats color</string>
+    <string name="default_tab_name">Song %1$d</string>
+    <string name="sound_click">Sharp click</string>
+    <string name="sound_woodblock">Woodblock</string>
+    <string name="sound_beep">Electronic beep</string>
+    <string name="sound_rim">Snare rim</string>
+    <string name="export_setlist">Export setlist</string>
+    <string name="import_setlist">Import setlist</string>
+    <string name="setlist_section">Setlist</string>
+    <string name="rotate_hint">Feel free to turn your phone sideways to activate live mode</string>
+    <string name="license_line">TempoSetlist · GPL-3.0 license · </string>
+    <string name="credit_line">designed by Sébastien Meunier</string>
+</resources>

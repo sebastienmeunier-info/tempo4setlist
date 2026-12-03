@@ -58,3 +58,11 @@ Les métadonnées de build pour F-Droid sont dans `metadata/com.drummer.metronom
 1. Fork/clone de [fdroid/fdroiddata](https://gitlab.com/fdroid/fdroiddata)
 2. Copier `metadata/com.drummer.metronome.yml` à la racine de `metadata/`
 3. Ouvrir une merge request sur GitLab F-Droid
+
+## Version iOS (PWA)
+
+Pas d'app native requise : la version web est une **PWA installable sur iPhone/iPad** :
+1. Ouvrir l'URL du site dans **Safari** (obligatoire, pas Chrome)
+2. Bouton **Partager** → **Sur l'écran d'accueil**
+3. L'app s'ouvre en plein écran, avec son icône, et **fonctionne hors ligne** (service worker)
+Spécificités iOS intégrées : `apple-touch-icon`, zones de sécurité (encoche/barre d'accueil) via `env(safe-area-inset-*)`, barre d'état translucide.

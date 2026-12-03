@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Metronome</string>
+    <string name="app_name">TempoSetlist</string>
     <string name="hint_drag_drop">Tip: long-press a tab then drag to move it</string>
     <string name="start">START</string>
     <string name="stop">STOP</string>
@@ -22,6 +22,6 @@
     <string name="import_setlist">Import setlist</string>
     <string name="setlist_section">Setlist</string>
     <string name="rotate_hint">Feel free to turn your phone sideways to activate live mode</string>
-    <string name="license_line">Metronome · GPL-3.0 license · </string>
+    <string name="license_line">TempoSetlist · GPL-3.0 license · </string>
     <string name="credit_line">designed by Sébastien Meunier</string>
 </resources>

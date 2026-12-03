@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Métronome</string>
+    <string name="app_name">TempoSetlist</string>
     <string name="hint_drag_drop">Astuce : appui long sur un onglet puis glisser pour le déplacer</string>
     <string name="start">DÉMARRER</string>
     <string name="stop">STOP</string>
@@ -22,6 +22,6 @@
     <string name="import_setlist">Importer une setlist</string>
     <string name="setlist_section">Setlist</string>
     <string name="rotate_hint">N&#8217;hésitez pas à tourner votre mobile à l&#8217;horizontale pour activer le mode live</string>
-    <string name="license_line">Métronome · Licence GPL-3.0 · </string>
+    <string name="license_line">TempoSetlist · Licence GPL-3.0 · </string>
     <string name="credit_line">imaginé par Sébastien Meunier</string>
 </resources>

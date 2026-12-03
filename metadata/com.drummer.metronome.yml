@@ -5,7 +5,7 @@ License: GPL-3.0-only
 AuthorName: sebastienmeunier-info
 SourceCode: https://github.com/sebastienmeunier-info/tempo4setlist
 IssueTracker: https://github.com/sebastienmeunier-info/tempo4setlist/issues
-Summary: Audio and visual metronome, one tab per song
+Summary: TempoSetlist — audio and visual metronome, one tab per song
 Description: |-
     A metronome designed for drummers. Each tab is a song: set the time
     signature (2/4 to 7/8) and the tempo, and watch the beats light up in

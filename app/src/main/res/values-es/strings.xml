@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Metrónomo</string>
+    <string name="app_name">TempoSetlist</string>
     <string name="hint_drag_drop">Consejo: mantén pulsada una pestaña y arrástrala para moverla</string>
     <string name="start">EMPEZAR</string>
     <string name="stop">STOP</string>
@@ -22,6 +22,6 @@
     <string name="import_setlist">Importar setlist</string>
     <string name="setlist_section">Setlist</string>
     <string name="rotate_hint">Gira el móvil en horizontal para activar el modo directo</string>
-    <string name="license_line">Metrónomo · Licencia GPL-3.0 · </string>
+    <string name="license_line">TempoSetlist · Licencia GPL-3.0 · </string>
     <string name="credit_line">ideado por Sébastien Meunier</string>
 </resources>
